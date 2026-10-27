@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from src.models.destination import Destination
+from src.models.trip import Trip
 
 
 @pytest.mark.parametrize("city, country, travel_date, return_date, expected_exception",
@@ -78,14 +78,14 @@ from src.models.destination import Destination
                                  id="A same-day trip is accepted")
                          ]
                          )
-def test_create_destination(city: str, country: str, travel_date: date, return_date: date,
-                            expected_exception: type[Exception] | None) -> None:
+def test_create_trip(city: str, country: str, travel_date: date, return_date: date,
+                     expected_exception: type[Exception] | None) -> None:
     if expected_exception:
         with pytest.raises(expected_exception):
-            Destination(city, country, travel_date, return_date)
+            Trip(city, country, travel_date, return_date)
         return
-    destination = Destination(city, country, travel_date, return_date)
-    assert isinstance(destination, Destination)
+    destination = Trip(city, country, travel_date, return_date)
+    assert isinstance(destination, Trip)
     assert destination.city == city
     assert destination.country == country
     assert destination.travel_date == travel_date

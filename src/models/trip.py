@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 
 @dataclass
-class Destination:
+class Trip:
     city: str
     country: str
     travel_date: date
