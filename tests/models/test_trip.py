@@ -84,9 +84,27 @@ def test_create_trip(city: str, country: str, travel_date: date, return_date: da
         with pytest.raises(expected_exception):
             Trip(city, country, travel_date, return_date)
         return
-    destination = Trip(city, country, travel_date, return_date)
-    assert isinstance(destination, Trip)
-    assert destination.city == city
-    assert destination.country == country
-    assert destination.travel_date == travel_date
-    assert destination.return_date == return_date
+    trip = Trip(city, country, travel_date, return_date)
+    assert isinstance(trip, Trip)
+    assert trip.city == city
+    assert trip.country == country
+    assert trip.travel_date == travel_date
+    assert trip.return_date == return_date
+
+
+@pytest.mark.parametrize("trip_id, expected_exception", [
+    pytest.param(None, None, id="id=None"),
+    pytest.param(1, None, id="id=1"),
+    pytest.param(0, ValueError, id="id=0"),
+    pytest.param(-1, ValueError, id="id=-1"),
+    pytest.param("1", TypeError, id="id=\"1\""),
+    pytest.param(True, TypeError, id="True"),
+    pytest.param(False, TypeError, id="False")
+])
+def test_trip_id_validation(trip_id: object, expected_exception: type[Exception] | None) -> None:
+    if expected_exception:
+        with pytest.raises(expected_exception):
+            Trip("city", "country", date.today(), date.today()+timedelta(days=3), trip_id)
+        return
+    trip = Trip("city", "country", date.today(), date.today()+timedelta(days=3), trip_id)
+    assert trip.id == trip_id
