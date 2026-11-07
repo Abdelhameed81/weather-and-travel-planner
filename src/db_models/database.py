@@ -4,7 +4,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from src.db_models.base import Base
-from src.db_models.trip_record import TripRecord
 
 
 DATABASE_DIR = Path(__file__).resolve().parents[2] / "data"

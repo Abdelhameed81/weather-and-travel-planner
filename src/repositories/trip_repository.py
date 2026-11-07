@@ -25,3 +25,23 @@ class TripRepository:
             raise
         finally:
             session.close()
+
+
+    def get_by_id(self, trip_id: int) -> Trip | None:
+        session = self._session_factory()
+        try:
+            trip_record = session.get(TripRecord, trip_id)
+            if trip_record is not None:
+                return Trip(
+                    city=trip_record.city,
+                    country=trip_record.country,
+                    travel_date=trip_record.travel_date,
+                    return_date=trip_record.return_date,
+                    id=trip_record.id
+                )
+            return None
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
