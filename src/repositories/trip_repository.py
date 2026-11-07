@@ -7,6 +7,16 @@ class TripRepository:
     def __init__(self, session_factory=SessionLocal):
         self._session_factory = session_factory
 
+    @staticmethod
+    def _convert_trip_record_to_trip(trip_record: TripRecord) -> Trip:
+        return Trip(
+            city=trip_record.city,
+            country=trip_record.country,
+            travel_date=trip_record.travel_date,
+            return_date=trip_record.return_date,
+            id=trip_record.id
+        )
+
     def add(self, trip: Trip) -> int:
         session = self._session_factory()
 
@@ -32,14 +42,24 @@ class TripRepository:
         try:
             trip_record = session.get(TripRecord, trip_id)
             if trip_record is not None:
-                return Trip(
-                    city=trip_record.city,
-                    country=trip_record.country,
-                    travel_date=trip_record.travel_date,
-                    return_date=trip_record.return_date,
-                    id=trip_record.id
-                )
+                return self._convert_trip_record_to_trip(trip_record)
             return None
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
+
+
+    def get_all(self) -> tuple[Trip,...]:
+        session = self._session_factory()
+        try:
+            trip_records = session.query(TripRecord).all()
+            trips = [
+                self._convert_trip_record_to_trip(trip_record)
+                for trip_record in trip_records
+            ]
+            return tuple(trips)
         except Exception:
             session.rollback()
             raise

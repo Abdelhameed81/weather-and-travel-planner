@@ -1,23 +1,17 @@
 from datetime import date
 
-from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from src.db_models.base import Base
 from src.db_models.trip_record import TripRecord
 from src.models.trip import Trip
 from src.repositories.trip_repository import TripRepository
 
 
-def test_add_saves_trip_and_returns_generated_id(trip: Trip) -> None:
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(bind=engine)
-    test_session_local = sessionmaker(bind=engine)
-    repository = TripRepository(session_factory=test_session_local)
+def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: sessionmaker,  repository: TripRepository) -> None:
     trip_id = repository.add(trip)
     assert trip_id is not None
     assert trip_id > 0
-    with test_session_local() as session:
+    with session_factory() as session:
         saved_trip = session.get(TripRecord, trip_id)
 
         assert saved_trip is not None
@@ -26,22 +20,13 @@ def test_add_saves_trip_and_returns_generated_id(trip: Trip) -> None:
         assert saved_trip.travel_date == date(2027, 6, 10)
         assert saved_trip.return_date == date(2027, 6, 17)
 
-    engine.dispose()
 
-
-def test_get_by_id_when_not_found(trip: Trip) -> None:
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(bind=engine)
-    test_session_local = sessionmaker(bind=engine)
-    repository = TripRepository(session_factory=test_session_local)
+def test_get_by_id_when_not_found(trip: Trip, repository: TripRepository) -> None:
     retrieved_trip = repository.get_by_id(1)
     assert retrieved_trip is None
 
-def test_get_by_id_returns_trip_when_found(trip: Trip) -> None:
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(bind=engine)
-    test_session_local = sessionmaker(bind=engine)
-    repository = TripRepository(session_factory=test_session_local)
+
+def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add(trip)
     retrieved_trip = repository.get_by_id(trip_id)
     assert isinstance(retrieved_trip, Trip)
@@ -53,4 +38,36 @@ def test_get_by_id_returns_trip_when_found(trip: Trip) -> None:
     assert retrieved_trip.return_date == trip.return_date
 
 
+def test_get_all(trip: Trip, repository: TripRepository) -> None:
+    repository.add(trip)
+    repository.add(trip)
+    trips = repository.get_all()
+    assert isinstance(trips, tuple)
+    assert all(isinstance(trip_item, Trip) for trip_item in trips)
+    assert trips[0].id != trips[1].id
+    assert len(trips) == 2
+    for trip_item in trips:
+        assert trip_item.id is not None
+        assert trip_item.id > 0
+        assert trip_item.city == trip.city
+        assert trip_item.country == trip.country
+        assert trip_item.travel_date == trip.travel_date
+        assert trip_item.return_date == trip.return_date
 
+
+def test_get_all_returns_empty_tuple(repository: TripRepository) -> None:
+    assert repository.get_all() == ()
+
+
+def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> None:
+    repository.add(trip)
+    trips = repository.get_all()
+    assert isinstance(trips, tuple)
+    assert isinstance(trips[0], Trip)
+    assert len(trips) == 1
+    assert trips[0].id is not None
+    assert trips[0].id > 0
+    assert trips[0].city == trip.city
+    assert trips[0].country == trip.country
+    assert trips[0].travel_date == trip.travel_date
+    assert trips[0].return_date == trip.return_date
