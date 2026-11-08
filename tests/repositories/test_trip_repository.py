@@ -1,10 +1,12 @@
 from datetime import date
 
+import pytest
 from sqlalchemy.orm import sessionmaker
 
 from src.db_models.trip_record import TripRecord
 from src.models.trip import Trip
 from src.repositories.trip_repository import TripRepository
+from src.exceptions.exceptions import TripNotFoundException
 
 
 def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: sessionmaker,  repository: TripRepository) -> None:
@@ -71,3 +73,27 @@ def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> Non
     assert trips[0].country == trip.country
     assert trips[0].travel_date == trip.travel_date
     assert trips[0].return_date == trip.return_date
+
+
+def test_update_trip_successfully(trip: Trip, repository: TripRepository) -> None:
+    trip_id = repository.add(trip)
+    added_trip = repository.get_by_id(trip_id)
+    added_trip.city = "Rome"
+    added_trip.country = "Italy"
+    assert added_trip is not None
+    repository.update_trip(added_trip)
+    updated_trip = repository.get_by_id(added_trip.id)
+    assert updated_trip.id == trip_id
+    assert updated_trip.city == "Rome"
+    assert updated_trip.country == "Italy"
+
+
+def test_update_trip_when_id_is_invalid(trip: Trip, repository: TripRepository) -> None:
+    with pytest.raises(ValueError):
+        repository.update_trip(trip)
+
+
+def test_update_trip_when_not_found(trip: Trip, repository: TripRepository) -> None:
+    trip.id = 1
+    with pytest.raises(TripNotFoundException):
+        repository.update_trip(trip)

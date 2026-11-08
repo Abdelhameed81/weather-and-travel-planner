@@ -1,6 +1,7 @@
 from src.db_models.database import SessionLocal
 from src.db_models.trip_record import TripRecord
 from src.models.trip import Trip
+from src.exceptions.exceptions import TripNotFoundException
 
 class TripRepository:
 
@@ -60,6 +61,33 @@ class TripRepository:
                 for trip_record in trip_records
             ]
             return tuple(trips)
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
+
+
+    def update_trip(self, trip: Trip) -> None:
+        if trip.id is None:
+            raise ValueError("Invalid trip id")
+
+        session = self._session_factory()
+        try:
+            existing_trip = session.get(TripRecord, trip.id)
+            if existing_trip is None:
+                raise TripNotFoundException(f"Trip with id {trip.id} was not found")
+
+            if existing_trip.city != trip.city:
+                existing_trip.city = trip.city
+            if existing_trip.country != trip.country:
+                existing_trip.country = trip.country
+            if existing_trip.travel_date != trip.travel_date:
+                existing_trip.travel_date = trip.travel_date
+            if existing_trip.return_date != trip.return_date:
+                existing_trip.return_date = trip.return_date
+
+            session.commit()
         except Exception:
             session.rollback()
             raise

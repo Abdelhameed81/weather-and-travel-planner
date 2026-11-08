@@ -1,0 +1,2 @@
+class TripNotFoundException(Exception):
+    pass
