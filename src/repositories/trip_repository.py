@@ -93,3 +93,28 @@ class TripRepository:
             raise
         finally:
             session.close()
+
+
+    def delete_trip(self, trip_id: int) -> None:
+        if trip_id is None:
+            raise ValueError("Invalid trip id")
+        if isinstance(trip_id, bool):
+            raise TypeError("trip id must be of type int, not bool")
+        if not isinstance(trip_id, int):
+            raise TypeError("trip id must be of type int")
+        if trip_id <= 0:
+            raise ValueError("id must be a positive value")
+
+        session = self._session_factory()
+        try:
+            existing_trip = session.get(TripRecord, trip_id)
+            if existing_trip is None:
+                raise TripNotFoundException(f"Trip with id {trip_id} was not found")
+
+            session.delete(existing_trip)
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()

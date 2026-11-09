@@ -9,7 +9,8 @@ from src.repositories.trip_repository import TripRepository
 from src.exceptions.exceptions import TripNotFoundException
 
 
-def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: sessionmaker,  repository: TripRepository) -> None:
+def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: sessionmaker,
+                                                 repository: TripRepository) -> None:
     trip_id = repository.add(trip)
     assert trip_id is not None
     assert trip_id > 0
@@ -97,3 +98,42 @@ def test_update_trip_when_not_found(trip: Trip, repository: TripRepository) -> N
     trip.id = 1
     with pytest.raises(TripNotFoundException):
         repository.update_trip(trip)
+
+
+def test_delete_trip_successfully(trip: Trip, repository: TripRepository) -> None:
+    trip_id = repository.add(trip)
+    added_trip = repository.get_by_id(trip_id)
+    assert added_trip is not None
+    repository.delete_trip(added_trip.id)
+    assert repository.get_by_id(added_trip.id) is None
+
+
+def test_delete_trip_twice(trip: Trip, repository: TripRepository) -> None:
+    trip_id = repository.add(trip)
+    added_trip = repository.get_by_id(trip_id)
+    assert added_trip is not None
+    repository.delete_trip(added_trip.id)
+    assert repository.get_by_id(added_trip.id) is None
+    with pytest.raises(TripNotFoundException):
+        repository.delete_trip(added_trip.id)
+
+
+@pytest.mark.parametrize("trip_id, expected_error", [
+    pytest.param(None, ValueError, id="when the trip id is none"),
+    pytest.param(True, TypeError, id="when the trip id is boolean"),
+    pytest.param(0, ValueError, id="when the trip id is zero"),
+    pytest.param(-1, ValueError, id="when the trip id is negative"),
+    pytest.param("1", TypeError, id="when the trip id is a string"),
+]
+                         )
+def test_delete_trip_when_id_is_invalid(trip_id: None | bool | int | str,
+                                        expected_error:  type[ValueError] | type[TypeError],
+                                        repository: TripRepository) -> None:
+    with pytest.raises(expected_error):
+        repository.delete_trip(trip_id)
+
+
+def test_delete_trip_when_not_found(trip: Trip, repository: TripRepository) -> None:
+    trip.id = 1
+    with pytest.raises(TripNotFoundException):
+        repository.delete_trip(trip.id)
