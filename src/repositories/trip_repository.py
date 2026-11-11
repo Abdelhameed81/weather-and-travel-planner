@@ -3,10 +3,12 @@ from src.db_models.trip_record import TripRecord
 from src.models.trip import Trip
 from src.exceptions.exceptions import TripNotFoundException
 
+
 class TripRepository:
 
     def __init__(self, session_factory=SessionLocal):
         self._session_factory = session_factory
+
 
     @staticmethod
     def _convert_trip_record_to_trip(trip_record: TripRecord) -> Trip:
@@ -17,6 +19,7 @@ class TripRepository:
             return_date=trip_record.return_date,
             id=trip_record.id
         )
+
 
     def add(self, trip: Trip) -> int:
         session = self._session_factory()
@@ -52,7 +55,7 @@ class TripRepository:
             session.close()
 
 
-    def get_all(self) -> tuple[Trip,...]:
+    def get_all(self) -> tuple[Trip, ...]:
         session = self._session_factory()
         try:
             trip_records = session.query(TripRecord).all()
@@ -69,8 +72,7 @@ class TripRepository:
 
 
     def update_trip(self, trip: Trip) -> None:
-        if trip.id is None:
-            raise ValueError("Invalid trip id")
+        self._validate_trip_id(trip.id)
 
         session = self._session_factory()
         try:
@@ -96,14 +98,7 @@ class TripRepository:
 
 
     def delete_trip(self, trip_id: int) -> None:
-        if trip_id is None:
-            raise ValueError("Invalid trip id")
-        if isinstance(trip_id, bool):
-            raise TypeError("trip id must be of type int, not bool")
-        if not isinstance(trip_id, int):
-            raise TypeError("trip id must be of type int")
-        if trip_id <= 0:
-            raise ValueError("id must be a positive value")
+        self._validate_trip_id(trip_id)
 
         session = self._session_factory()
         try:
@@ -118,3 +113,15 @@ class TripRepository:
             raise
         finally:
             session.close()
+
+
+    @staticmethod
+    def _validate_trip_id(trip_id: int) -> None:
+        if trip_id is None:
+            raise ValueError("Invalid trip id")
+        if isinstance(trip_id, bool):
+            raise TypeError("trip id must be of type int, not bool")
+        if not isinstance(trip_id, int):
+            raise TypeError("trip id must be of type int")
+        if trip_id <= 0:
+            raise ValueError("id must be a positive value")

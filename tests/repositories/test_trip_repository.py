@@ -94,8 +94,19 @@ def test_update_trip_successfully(trip: Trip, repository: TripRepository) -> Non
     assert updated_trip.country == "Italy"
 
 
-def test_update_trip_when_id_is_invalid(trip: Trip, repository: TripRepository) -> None:
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize("trip_id, expected_error", [
+    pytest.param(None, ValueError, id="when the trip id is none"),
+    pytest.param(True, TypeError, id="when the trip id is boolean"),
+    pytest.param(0, ValueError, id="when the trip id is zero"),
+    pytest.param(-1, ValueError, id="when the trip id is negative"),
+    pytest.param("1", TypeError, id="when the trip id is a string"),
+]
+                         )
+def test_update_trip_when_id_is_invalid(trip: Trip, trip_id: None | bool | int | str,
+                                        expected_error:  type[ValueError] | type[TypeError],
+                                        repository: TripRepository) -> None:
+    trip.id = trip_id
+    with pytest.raises(expected_error):
         repository.update_trip(trip)
 
 
