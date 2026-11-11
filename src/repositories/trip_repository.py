@@ -1,3 +1,5 @@
+from sqlalchemy import select
+
 from src.db_models.database import SessionLocal
 from src.db_models.trip_record import TripRecord
 from src.models.trip import Trip
@@ -58,7 +60,7 @@ class TripRepository:
     def get_all(self) -> tuple[Trip, ...]:
         session = self._session_factory()
         try:
-            trip_records = session.query(TripRecord).all()
+            trip_records = session.scalars(select(TripRecord)).all()
             trips = [
                 self._convert_trip_record_to_trip(trip_record)
                 for trip_record in trip_records
