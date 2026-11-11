@@ -25,33 +25,23 @@ class TripRepository:
 
 
     def get_by_id(self, trip_id: int) -> Trip | None:
-        session = self._session_factory()
-        try:
+        self._validate_trip_id(trip_id)
+        with self._session_factory() as session:
             trip_record = session.get(TripRecord, trip_id)
             if trip_record is not None:
                 return self._convert_trip_record_to_trip(trip_record)
             return None
-        except Exception:
-            session.rollback()
-            raise
-        finally:
-            session.close()
 
 
     def get_all(self) -> tuple[Trip, ...]:
-        session = self._session_factory()
-        try:
+        with self._session_factory() as session:
             trip_records = session.scalars(select(TripRecord)).all()
             trips = [
                 self._convert_trip_record_to_trip(trip_record)
                 for trip_record in trip_records
             ]
             return tuple(trips)
-        except Exception:
-            session.rollback()
-            raise
-        finally:
-            session.close()
+
 
     def update_trip(self, trip: Trip) -> None:
         self._validate_trip_id(trip.id)
