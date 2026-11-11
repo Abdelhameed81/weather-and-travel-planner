@@ -78,12 +78,17 @@ def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> Non
 
 def test_update_trip_successfully(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add(trip)
+
     added_trip = repository.get_by_id(trip_id)
+    assert added_trip is not None
+
     added_trip.city = "Rome"
     added_trip.country = "Italy"
-    assert added_trip is not None
+
     repository.update_trip(added_trip)
-    updated_trip = repository.get_by_id(added_trip.id)
+    updated_trip = repository.get_by_id(trip_id)
+
+    assert updated_trip is not None
     assert updated_trip.id == trip_id
     assert updated_trip.city == "Rome"
     assert updated_trip.country == "Italy"
