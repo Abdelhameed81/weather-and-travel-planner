@@ -11,7 +11,7 @@ from src.exceptions.exceptions import TripNotFoundException
 
 def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: sessionmaker,
                                                  repository: TripRepository) -> None:
-    trip_id = repository.add(trip)
+    trip_id = repository.add_trip(trip)
     assert trip_id is not None
     assert trip_id > 0
     with session_factory() as session:
@@ -30,7 +30,7 @@ def test_get_by_id_when_not_found(trip: Trip, repository: TripRepository) -> Non
 
 
 def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepository) -> None:
-    trip_id = repository.add(trip)
+    trip_id = repository.add_trip(trip)
     retrieved_trip = repository.get_by_id(trip_id)
     assert isinstance(retrieved_trip, Trip)
     assert retrieved_trip is not None
@@ -42,8 +42,8 @@ def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepositor
 
 
 def test_get_all(trip: Trip, repository: TripRepository) -> None:
-    repository.add(trip)
-    repository.add(trip)
+    repository.add_trip(trip)
+    repository.add_trip(trip)
     trips = repository.get_all()
     assert isinstance(trips, tuple)
     assert all(isinstance(trip_item, Trip) for trip_item in trips)
@@ -63,7 +63,7 @@ def test_get_all_returns_empty_tuple(repository: TripRepository) -> None:
 
 
 def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> None:
-    repository.add(trip)
+    repository.add_trip(trip)
     trips = repository.get_all()
     assert isinstance(trips, tuple)
     assert isinstance(trips[0], Trip)
@@ -77,7 +77,7 @@ def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> Non
 
 
 def test_update_trip_successfully(trip: Trip, repository: TripRepository) -> None:
-    trip_id = repository.add(trip)
+    trip_id = repository.add_trip(trip)
 
     added_trip = repository.get_by_id(trip_id)
     assert added_trip is not None
@@ -117,7 +117,7 @@ def test_update_trip_when_not_found(trip: Trip, repository: TripRepository) -> N
 
 
 def test_delete_trip_successfully(trip: Trip, repository: TripRepository) -> None:
-    trip_id = repository.add(trip)
+    trip_id = repository.add_trip(trip)
     added_trip = repository.get_by_id(trip_id)
     assert added_trip is not None
     repository.delete_trip(added_trip.id)
@@ -125,7 +125,7 @@ def test_delete_trip_successfully(trip: Trip, repository: TripRepository) -> Non
 
 
 def test_delete_trip_twice(trip: Trip, repository: TripRepository) -> None:
-    trip_id = repository.add(trip)
+    trip_id = repository.add_trip(trip)
     added_trip = repository.get_by_id(trip_id)
     assert added_trip is not None
     repository.delete_trip(added_trip.id)

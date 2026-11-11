@@ -11,18 +11,7 @@ class TripRepository:
     def __init__(self, session_factory=SessionLocal):
         self._session_factory = session_factory
 
-
-    @staticmethod
-    def _convert_trip_record_to_trip(trip_record: TripRecord) -> Trip:
-        return Trip(
-            city=trip_record.city,
-            country=trip_record.country,
-            travel_date=trip_record.travel_date,
-            return_date=trip_record.return_date,
-            id=trip_record.id
-        )
-
-    def add(self, trip: Trip) -> int:
+    def add_trip(self, trip: Trip) -> int:
         with self._session_factory.begin() as session:
             trip_record = TripRecord(
                 city=trip.city,
@@ -87,6 +76,17 @@ class TripRepository:
                 raise TripNotFoundException(f"Trip with id {trip_id} was not found")
 
             session.delete(existing_trip)
+
+
+    @staticmethod
+    def _convert_trip_record_to_trip(trip_record: TripRecord) -> Trip:
+        return Trip(
+            city=trip_record.city,
+            country=trip_record.country,
+            travel_date=trip_record.travel_date,
+            return_date=trip_record.return_date,
+            id=trip_record.id
+        )
 
 
     @staticmethod
