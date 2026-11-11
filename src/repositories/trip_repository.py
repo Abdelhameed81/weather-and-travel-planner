@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
 
 from src.db_models.database import SessionLocal
 from src.db_models.trip_record import TripRecord
@@ -8,7 +9,7 @@ from src.exceptions.exceptions import TripNotFoundException
 
 class TripRepository:
 
-    def __init__(self, session_factory=SessionLocal):
+    def __init__(self, session_factory : sessionmaker[Session] = SessionLocal) -> None:
         self._session_factory = session_factory
 
     def add_trip(self, trip: Trip) -> int:
@@ -23,7 +24,6 @@ class TripRepository:
             session.flush()
             return trip_record.id
 
-
     def get_by_id(self, trip_id: int) -> Trip | None:
         self._validate_trip_id(trip_id)
         with self._session_factory() as session:
@@ -31,7 +31,6 @@ class TripRepository:
             if trip_record is not None:
                 return self._convert_trip_record_to_trip(trip_record)
             return None
-
 
     def get_all(self) -> tuple[Trip, ...]:
         with self._session_factory() as session:
@@ -41,7 +40,6 @@ class TripRepository:
                 for trip_record in trip_records
             ]
             return tuple(trips)
-
 
     def update_trip(self, trip: Trip) -> None:
         self._validate_trip_id(trip.id)
@@ -56,7 +54,6 @@ class TripRepository:
             existing_trip.travel_date = trip.travel_date
             existing_trip.return_date = trip.return_date
 
-
     def delete_trip(self, trip_id: int) -> None:
         self._validate_trip_id(trip_id)
 
@@ -66,7 +63,6 @@ class TripRepository:
                 raise TripNotFoundException(f"Trip with id {trip_id} was not found")
 
             session.delete(existing_trip)
-
 
     @staticmethod
     def _convert_trip_record_to_trip(trip_record: TripRecord) -> Trip:
@@ -78,9 +74,8 @@ class TripRepository:
             id=trip_record.id
         )
 
-
     @staticmethod
-    def _validate_trip_id(trip_id: int) -> None:
+    def _validate_trip_id(trip_id: int | None) -> None:
         if trip_id is None:
             raise ValueError("Invalid trip id")
         if isinstance(trip_id, bool):
