@@ -22,11 +22,8 @@ class TripRepository:
             id=trip_record.id
         )
 
-
     def add(self, trip: Trip) -> int:
-        session = self._session_factory()
-
-        try:
+        with self._session_factory.begin() as session:
             trip_record = TripRecord(
                 city=trip.city,
                 country=trip.country,
@@ -34,13 +31,8 @@ class TripRepository:
                 return_date=trip.return_date
             )
             session.add(trip_record)
-            session.commit()
+            session.flush()
             return trip_record.id
-        except Exception:
-            session.rollback()
-            raise
-        finally:
-            session.close()
 
 
     def get_by_id(self, trip_id: int) -> Trip | None:
@@ -72,49 +64,29 @@ class TripRepository:
         finally:
             session.close()
 
-
     def update_trip(self, trip: Trip) -> None:
         self._validate_trip_id(trip.id)
 
-        session = self._session_factory()
-        try:
+        with self._session_factory.begin() as session:
             existing_trip = session.get(TripRecord, trip.id)
             if existing_trip is None:
                 raise TripNotFoundException(f"Trip with id {trip.id} was not found")
 
-            if existing_trip.city != trip.city:
-                existing_trip.city = trip.city
-            if existing_trip.country != trip.country:
-                existing_trip.country = trip.country
-            if existing_trip.travel_date != trip.travel_date:
-                existing_trip.travel_date = trip.travel_date
-            if existing_trip.return_date != trip.return_date:
-                existing_trip.return_date = trip.return_date
-
-            session.commit()
-        except Exception:
-            session.rollback()
-            raise
-        finally:
-            session.close()
+            existing_trip.city = trip.city
+            existing_trip.country = trip.country
+            existing_trip.travel_date = trip.travel_date
+            existing_trip.return_date = trip.return_date
 
 
     def delete_trip(self, trip_id: int) -> None:
         self._validate_trip_id(trip_id)
 
-        session = self._session_factory()
-        try:
+        with self._session_factory.begin() as session:
             existing_trip = session.get(TripRecord, trip_id)
             if existing_trip is None:
                 raise TripNotFoundException(f"Trip with id {trip_id} was not found")
 
             session.delete(existing_trip)
-            session.commit()
-        except Exception:
-            session.rollback()
-            raise
-        finally:
-            session.close()
 
 
     @staticmethod
