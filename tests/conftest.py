@@ -33,7 +33,3 @@ def session_factory() -> Generator[sessionmaker, None, None]:
 @pytest.fixture
 def repository(session_factory: sessionmaker) -> TripRepository:
     return TripRepository(session_factory=session_factory)
-
-@pytest.fixture
-def service(repository: TripRepository) -> TripService:
-    return TripService(repository)

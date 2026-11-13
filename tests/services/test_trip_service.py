@@ -1,4 +1,4 @@
-from repositories.trip_repository import TripRepository
+from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
 from src.services.trip_service import TripService
 
