@@ -38,7 +38,7 @@ def test_get_trip_by_id(trip: Trip) -> None:
 
 def test_get_trip_by_id_raises_exception_when_trip_not_found() -> None:
     mocked_repository = MagicMock(spec=TripRepository)
-    mocked_repository.get_trip_by_id.return_value = None
+    mocked_repository.get_trip_by_id.side_effect = TripNotFoundException("Trip with id 1 was not found")
 
     service = TripService(mocked_repository)
     with pytest.raises(TripNotFoundException, match="Trip with id 1 was not found"):

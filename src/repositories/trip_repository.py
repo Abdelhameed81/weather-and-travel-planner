@@ -24,13 +24,14 @@ class TripRepository:
             session.flush()
             return trip_record.id
 
-    def get_trip_by_id(self, trip_id: int) -> Trip | None:
+    def get_trip_by_id(self, trip_id: int) -> Trip:
         self._validate_trip_id(trip_id)
         with self._session_factory() as session:
             trip_record = session.get(TripRecord, trip_id)
             if trip_record is not None:
                 return self._convert_trip_record_to_trip(trip_record)
-            return None
+
+            raise TripNotFoundException(f"Trip with id {trip_id} was not found")
 
     def get_all_trips(self) -> tuple[Trip, ...]:
         with self._session_factory() as session:

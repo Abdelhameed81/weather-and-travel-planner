@@ -25,8 +25,8 @@ def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: se
 
 
 def test_get_by_id_when_not_found(trip: Trip, repository: TripRepository) -> None:
-    retrieved_trip = repository.get_trip_by_id(1)
-    assert retrieved_trip is None
+    with pytest.raises(TripNotFoundException, match="Trip with id 1 was not found"):
+        repository.get_trip_by_id(1)
 
 
 def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepository) -> None:
@@ -120,18 +120,20 @@ def test_delete_trip_successfully(trip: Trip, repository: TripRepository) -> Non
     trip_id = repository.add_trip(trip)
     added_trip = repository.get_trip_by_id(trip_id)
     assert added_trip is not None
-    repository.delete_trip(added_trip.id)
-    assert repository.get_trip_by_id(added_trip.id) is None
+    repository.delete_trip(trip_id)
+    with pytest.raises(TripNotFoundException, match=f"Trip with id {trip_id} was not found"):
+        repository.get_trip_by_id(trip_id)
 
 
 def test_delete_trip_twice(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add_trip(trip)
     added_trip = repository.get_trip_by_id(trip_id)
     assert added_trip is not None
-    repository.delete_trip(added_trip.id)
-    assert repository.get_trip_by_id(added_trip.id) is None
+    repository.delete_trip(trip_id)
     with pytest.raises(TripNotFoundException):
-        repository.delete_trip(added_trip.id)
+        repository.delete_trip(trip_id)
+    with pytest.raises(TripNotFoundException):
+        repository.delete_trip(trip_id)
 
 
 @pytest.mark.parametrize("trip_id, expected_error", [
