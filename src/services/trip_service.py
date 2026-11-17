@@ -21,3 +21,6 @@ class TripService:
 
     def get_all_trips(self) -> tuple[Trip,...]:
         return self._trip_repository.get_all_trips()
+
+    def update_trip(self, trip: Trip) -> None:
+        self._trip_repository.update_trip(trip)

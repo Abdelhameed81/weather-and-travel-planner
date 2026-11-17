@@ -63,3 +63,22 @@ def test_get_all_trips_returns_empty_tuple_when_no_trips_found() -> None:
     service = TripService(mocked_repository)
     assert service.get_all_trips() == ()
     mocked_repository.get_all_trips.assert_called_once()
+
+
+def test_update_trip_delegates_to_repository(trip: Trip) -> None:
+    trip.id = 1
+    mocked_repository = MagicMock(spec=TripRepository)
+    service = TripService(mocked_repository)
+    service.update_trip(trip)
+    mocked_repository.update_trip.assert_called_once_with(trip)
+
+
+def test_update_trip_propagates_trip_not_found_exception(trip: Trip) -> None:
+    trip.id = 1
+    mocked_repository = MagicMock(spec=TripRepository)
+    mocked_repository.update_trip.side_effect = TripNotFoundException("Trip with id 1 was not found")
+
+    service = TripService(mocked_repository)
+    with pytest.raises(TripNotFoundException, match="Trip with id 1 was not found"):
+        service.update_trip(trip)
+    mocked_repository.update_trip.assert_called_once_with(trip)
