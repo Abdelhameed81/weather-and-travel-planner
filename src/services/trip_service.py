@@ -24,3 +24,6 @@ class TripService:
 
     def update_trip(self, trip: Trip) -> None:
         self._trip_repository.update_trip(trip)
+
+    def delete_trip(self, trip_id: int) -> None:
+        self._trip_repository.delete_trip(trip_id)
