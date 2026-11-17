@@ -1,3 +1,5 @@
+from ast import Tuple
+
 from src.exceptions.exceptions import TripNotFoundException
 from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
@@ -17,3 +19,5 @@ class TripService:
             raise TripNotFoundException(f"Trip with id {trip_id} was not found")
         return trip
 
+    def get_all_trips(self) -> tuple[Trip,...]:
+        return self._trip_repository.get_all_trips()
