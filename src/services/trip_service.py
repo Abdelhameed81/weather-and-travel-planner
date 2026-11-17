@@ -1,5 +1,3 @@
-from ast import Tuple
-
 from src.exceptions.exceptions import TripNotFoundException
 from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
