@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock
+
 import pytest
 
 from src.exceptions.exceptions import TripNotFoundException
@@ -5,7 +7,7 @@ from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
 from src.services.trip_service import TripService
 
-from unittest.mock import MagicMock
+
 
 def test_add_trip(trip: Trip) -> None:
     mocked_repository = MagicMock(spec=TripRepository)
@@ -84,21 +86,19 @@ def test_update_trip_propagates_trip_not_found_exception(trip: Trip) -> None:
     mocked_repository.update_trip.assert_called_once_with(trip)
 
 
-def test_delete_trip(trip: Trip) -> None:
+def test_delete_trip() -> None:
     mocked_repository = MagicMock(spec=TripRepository)
     trip_id = 1
-    trip.id = trip_id
     service = TripService(mocked_repository)
     service.delete_trip(trip_id)
     mocked_repository.delete_trip.assert_called_once_with(trip_id)
 
 
-def test_delete_trip_propagates_trip_not_found_exception(trip: Trip) -> None:
+def test_delete_trip_propagates_trip_not_found_exception() -> None:
     mocked_repository = MagicMock(spec=TripRepository)
     mocked_repository.delete_trip.side_effect = TripNotFoundException("Trip with id 1 was not found")
 
     trip_id = 1
-    trip.id = trip_id
     service = TripService(mocked_repository)
     with pytest.raises(TripNotFoundException, match="Trip with id 1 was not found"):
         service.delete_trip(trip_id)

@@ -24,16 +24,15 @@ def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: se
         assert saved_trip.return_date == date(2027, 6, 17)
 
 
-def test_get_by_id_when_not_found(trip: Trip, repository: TripRepository) -> None:
+def test_get_trip_by_id_raises_exception_when_not_found(repository: TripRepository) -> None:
     with pytest.raises(TripNotFoundException, match="Trip with id 1 was not found"):
         repository.get_trip_by_id(1)
 
 
-def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepository) -> None:
+def test_get_trip_by_id_returns_trip_when_found(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add_trip(trip)
     retrieved_trip = repository.get_trip_by_id(trip_id)
     assert isinstance(retrieved_trip, Trip)
-    assert retrieved_trip is not None
     assert retrieved_trip.id == trip_id
     assert retrieved_trip.city == trip.city
     assert retrieved_trip.country == trip.country
@@ -41,7 +40,7 @@ def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepositor
     assert retrieved_trip.return_date == trip.return_date
 
 
-def test_get_all(trip: Trip, repository: TripRepository) -> None:
+def test_get_all_trips_returns_all_trips(trip: Trip, repository: TripRepository) -> None:
     repository.add_trip(trip)
     repository.add_trip(trip)
     trips = repository.get_all_trips()
@@ -58,11 +57,11 @@ def test_get_all(trip: Trip, repository: TripRepository) -> None:
         assert trip_item.return_date == trip.return_date
 
 
-def test_get_all_returns_empty_tuple(repository: TripRepository) -> None:
+def test_get_all_trips_returns_empty_tuple(repository: TripRepository) -> None:
     assert repository.get_all_trips() == ()
 
 
-def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> None:
+def test_get_all_trips_returns_one_trip(trip: Trip, repository: TripRepository) -> None:
     repository.add_trip(trip)
     trips = repository.get_all_trips()
     assert isinstance(trips, tuple)
@@ -80,7 +79,6 @@ def test_update_trip_successfully(trip: Trip, repository: TripRepository) -> Non
     trip_id = repository.add_trip(trip)
 
     added_trip = repository.get_trip_by_id(trip_id)
-    assert added_trip is not None
 
     added_trip.city = "Rome"
     added_trip.country = "Italy"
@@ -132,8 +130,6 @@ def test_delete_trip_twice(trip: Trip, repository: TripRepository) -> None:
     repository.delete_trip(trip_id)
     with pytest.raises(TripNotFoundException):
         repository.delete_trip(trip_id)
-    with pytest.raises(TripNotFoundException):
-        repository.delete_trip(trip_id)
 
 
 @pytest.mark.parametrize("trip_id, expected_error", [
@@ -151,7 +147,6 @@ def test_delete_trip_when_id_is_invalid(trip_id: None | bool | int | str,
         repository.delete_trip(trip_id)
 
 
-def test_delete_trip_when_not_found(trip: Trip, repository: TripRepository) -> None:
-    trip.id = 1
+def test_delete_trip_when_not_found(repository: TripRepository) -> None:
     with pytest.raises(TripNotFoundException):
-        repository.delete_trip(trip.id)
+        repository.delete_trip(1)
