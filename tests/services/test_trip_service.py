@@ -1,5 +1,6 @@
 import pytest
 
+from exceptions.exceptions import TripNotFoundException
 from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
 from src.services.trip_service import TripService
@@ -24,3 +25,22 @@ def test_add_trip_raises_exception(trip: Trip) -> None:
         service.add_trip(trip)
 
     mocked_repository.add_trip.assert_called_once_with(trip)
+
+
+def test_get_by_id(trip: Trip) -> None:
+    mocked_repository = MagicMock(spec=TripRepository)
+    mocked_repository.get_trip_by_id.return_value = trip
+
+    service = TripService(mocked_repository)
+    assert service.get_trip_by_id(1) == trip
+    mocked_repository.get_trip_by_id.assert_called_once_with(1)
+
+
+def test_get_by_id_raises_exception_when_trip_not_found() -> None:
+    mocked_repository = MagicMock(spec=TripRepository)
+    mocked_repository.get_trip_by_id.return_value = None
+
+    service = TripService(mocked_repository)
+    with pytest.raises(TripNotFoundException, match="Trip with id 1 was not found"):
+        service.get_trip_by_id(1)
+    mocked_repository.get_trip_by_id.assert_called_once_with(1)

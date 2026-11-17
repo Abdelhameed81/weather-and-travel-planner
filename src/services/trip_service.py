@@ -1,3 +1,4 @@
+from exceptions.exceptions import TripNotFoundException
 from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
 
@@ -8,3 +9,10 @@ class TripService:
 
     def add_trip(self, trip: Trip) -> int:
         return self._trip_repository.add_trip(trip)
+
+    def get_trip_by_id(self, trip_id: int) -> Trip:
+        trip = self._trip_repository.get_trip_by_id(trip_id)
+
+        if trip is None:
+            raise TripNotFoundException(f"Trip with id {trip_id} was not found")
+        return trip

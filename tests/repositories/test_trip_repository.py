@@ -25,13 +25,13 @@ def test_add_saves_trip_and_returns_generated_id(trip: Trip, session_factory: se
 
 
 def test_get_by_id_when_not_found(trip: Trip, repository: TripRepository) -> None:
-    retrieved_trip = repository.get_by_id(1)
+    retrieved_trip = repository.get_trip_by_id(1)
     assert retrieved_trip is None
 
 
 def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add_trip(trip)
-    retrieved_trip = repository.get_by_id(trip_id)
+    retrieved_trip = repository.get_trip_by_id(trip_id)
     assert isinstance(retrieved_trip, Trip)
     assert retrieved_trip is not None
     assert retrieved_trip.id == trip_id
@@ -79,14 +79,14 @@ def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> Non
 def test_update_trip_successfully(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add_trip(trip)
 
-    added_trip = repository.get_by_id(trip_id)
+    added_trip = repository.get_trip_by_id(trip_id)
     assert added_trip is not None
 
     added_trip.city = "Rome"
     added_trip.country = "Italy"
 
     repository.update_trip(added_trip)
-    updated_trip = repository.get_by_id(trip_id)
+    updated_trip = repository.get_trip_by_id(trip_id)
 
     assert updated_trip is not None
     assert updated_trip.id == trip_id
@@ -118,18 +118,18 @@ def test_update_trip_when_not_found(trip: Trip, repository: TripRepository) -> N
 
 def test_delete_trip_successfully(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add_trip(trip)
-    added_trip = repository.get_by_id(trip_id)
+    added_trip = repository.get_trip_by_id(trip_id)
     assert added_trip is not None
     repository.delete_trip(added_trip.id)
-    assert repository.get_by_id(added_trip.id) is None
+    assert repository.get_trip_by_id(added_trip.id) is None
 
 
 def test_delete_trip_twice(trip: Trip, repository: TripRepository) -> None:
     trip_id = repository.add_trip(trip)
-    added_trip = repository.get_by_id(trip_id)
+    added_trip = repository.get_trip_by_id(trip_id)
     assert added_trip is not None
     repository.delete_trip(added_trip.id)
-    assert repository.get_by_id(added_trip.id) is None
+    assert repository.get_trip_by_id(added_trip.id) is None
     with pytest.raises(TripNotFoundException):
         repository.delete_trip(added_trip.id)
 

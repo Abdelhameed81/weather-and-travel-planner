@@ -24,7 +24,7 @@ class TripRepository:
             session.flush()
             return trip_record.id
 
-    def get_by_id(self, trip_id: int) -> Trip | None:
+    def get_trip_by_id(self, trip_id: int) -> Trip | None:
         self._validate_trip_id(trip_id)
         with self._session_factory() as session:
             trip_record = session.get(TripRecord, trip_id)
