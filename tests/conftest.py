@@ -10,7 +10,6 @@ from src.db_models.base import Base
 
 from src.models.trip import Trip
 from src.repositories.trip_repository import TripRepository
-from src.services.trip_service import TripService
 
 
 @pytest.fixture

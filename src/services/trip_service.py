@@ -1,4 +1,4 @@
-from exceptions.exceptions import TripNotFoundException
+from src.exceptions.exceptions import TripNotFoundException
 from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
 
@@ -16,3 +16,4 @@ class TripService:
         if trip is None:
             raise TripNotFoundException(f"Trip with id {trip_id} was not found")
         return trip
+

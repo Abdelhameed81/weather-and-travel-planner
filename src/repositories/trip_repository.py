@@ -32,7 +32,7 @@ class TripRepository:
                 return self._convert_trip_record_to_trip(trip_record)
             return None
 
-    def get_all(self) -> tuple[Trip, ...]:
+    def get_all_trips(self) -> tuple[Trip, ...]:
         with self._session_factory() as session:
             trip_records = session.scalars(select(TripRecord)).all()
             trips = [

@@ -44,7 +44,7 @@ def test_get_by_id_returns_trip_when_found(trip: Trip, repository: TripRepositor
 def test_get_all(trip: Trip, repository: TripRepository) -> None:
     repository.add_trip(trip)
     repository.add_trip(trip)
-    trips = repository.get_all()
+    trips = repository.get_all_trips()
     assert isinstance(trips, tuple)
     assert all(isinstance(trip_item, Trip) for trip_item in trips)
     assert trips[0].id != trips[1].id
@@ -59,12 +59,12 @@ def test_get_all(trip: Trip, repository: TripRepository) -> None:
 
 
 def test_get_all_returns_empty_tuple(repository: TripRepository) -> None:
-    assert repository.get_all() == ()
+    assert repository.get_all_trips() == ()
 
 
 def test_get_all_returns_one_trip(trip: Trip, repository: TripRepository) -> None:
     repository.add_trip(trip)
-    trips = repository.get_all()
+    trips = repository.get_all_trips()
     assert isinstance(trips, tuple)
     assert isinstance(trips[0], Trip)
     assert len(trips) == 1
