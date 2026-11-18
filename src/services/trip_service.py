@@ -1,5 +1,5 @@
-from src.repositories.trip_repository import TripRepository
 from src.models.trip import Trip
+from src.repositories.trip_repository import TripRepository
 
 class TripService:
 
@@ -12,7 +12,7 @@ class TripService:
     def get_trip_by_id(self, trip_id: int) -> Trip:
         return self._trip_repository.get_trip_by_id(trip_id)
 
-    def get_all_trips(self) -> tuple[Trip,...]:
+    def get_all_trips(self) -> tuple[Trip, ...]:
         return self._trip_repository.get_all_trips()
 
     def update_trip(self, trip: Trip) -> None:
