@@ -1,10 +1,10 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from src.exceptions.exceptions import TripNotFoundException
 from src.db_models.database import SessionLocal
 from src.db_models.trip_record import TripRecord
 from src.models.trip import Trip
-from src.exceptions.exceptions import TripNotFoundException
 
 
 class TripRepository:
@@ -28,10 +28,10 @@ class TripRepository:
         self._validate_trip_id(trip_id)
         with self._session_factory() as session:
             trip_record = session.get(TripRecord, trip_id)
-            if trip_record is not None:
-                return self._convert_trip_record_to_trip(trip_record)
+            if trip_record is None:
+                raise TripNotFoundException(f"Trip with id {trip_id} was not found")
 
-            raise TripNotFoundException(f"Trip with id {trip_id} was not found")
+            return self._convert_trip_record_to_trip(trip_record)
 
     def get_all_trips(self) -> tuple[Trip, ...]:
         with self._session_factory() as session:
